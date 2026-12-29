@@ -1,0 +1,26 @@
+# Privacy and governance across links
+
+**IDs** are SL-60 – SL-65. **Sources** are listed in [../SOURCES.md](../../SOURCES.md). Accessed 30 November 2026.
+
+> **Not legal advice.** Each linked server is usually run by a **different organisation** (a club or federation, or you), in possibly **different countries**. Whether a transfer is lawful depends on who runs each server and where. A lawyer should confirm the approach before links are used across borders.
+
+## 1. What crosses a link
+
+| ID | Claim | Sources | Confidence | Your design says | Design check |
+|---|---|---|---|---|---|
+| SL-60 | **Names and identifiers are personal data:** UK GDPR's definition covers anyone identifiable "by reference to an identifier such as a name, an identification number, location data …". | S48 | Verified | **Only public data crosses:** club, race and station names, ring numbers, bird details, **owners' display names**; with an entry, the loft's area rounded to 0.1°, and the entrant's Profile ID, payment and approval state. **Never** email, phone, loft location or membership numbers (`ClubServer_DB_Design.md:1812, 1821-1822`; `Server_Racing_System.md` §7.5; checklist S-54) | Match: data is kept to a minimum, and a test scans every reply for forbidden fields |
+
+## 2. Sending data to another country
+
+| ID | Claim | Sources | Confidence | Your design says | Design check |
+|---|---|---|---|---|---|
+| SL-61 | **South Africa, POPIA s72:** a responsible party "may not transfer personal information about a data subject to a third party who is in a foreign country unless" one of these applies:<br>• (a) the recipient is bound by an adequate law, binding corporate rules or agreement;<br>• (b) "the data subject **consents** to the transfer";<br>• (c)–(d) it's necessary for a contract;<br>• (e) it benefits the data subject and consent isn't practicable. | S177 | Verified (the Act's text, as published) | **Entries:** "**The member agrees** to what will be sent: 'Your bird's ring number and details, your name and your club's name will be sent to Server B …'" (`ClubServer_DB_Design.md:1822`; `Server_Racing_System.md` §7.5).<br>**Boards:** every board read sends the host's published results, including **its own members'** display names, to the linked server. That rests on the club officials' opt-in (`:1811-1815`), not on those members' consent | **Match for entries:** consent (b) is built in. **Check for boards:** board data crossing a border needs another route, such as (a) a binding agreement between the two servers' operators. Also say in the entry text **where** Server B is, so the consent covers a transfer abroad |
+| SL-62 | **UK GDPR:** "Every restricted transfer **must** be covered by" UK adequacy regulations, appropriate safeguards, or an exception (ICO, updated 15 January 2026). The UK adequacy list covers the EEA, countries such as Switzerland, Israel, New Zealand and South Korea, and parts of Canada, Japan and the US. **South Africa isn't on it.** | S179, S178 | Verified | Each **club** has a country from the server's seed lists (`ClubServer_DB_Design.md:259, 2517`). Where each **server** is hosted, and so where the data goes, isn't recorded on a link | **Gap (smaller):** send the server's hosting country in `meta`, and show it and the clubs' countries when linking. Where a UK server would send members' data to a non-adequate country (South Africa among them), the admins need a mechanism: an exception such as explicit consent, or safeguards such as a transfer agreement |
+| SL-63 | **Pass on corrections as well as erasures:** "The controller shall communicate any **rectification or erasure** of personal data … to each recipient to whom the personal data have been disclosed, unless this proves impossible or involves disproportionate effort" (UK GDPR art. 19). | S180 | Verified | **Erasure travels:** `POST /links/v1/erasures`, asked again for 30 days (`ClubServer_DB_Design.md:1861`). Nothing about corrections: the host keeps the owner's name and the bird's details on `LinkedEntryRequests`, and neither the server nor the club design re-sends them (`Club_DB_Design_v2.md:315-324`) | **Gap (small):** when a member changes their display name, or a bird's details are corrected after an outside entry, send the change to the hosts that hold a copy, the same way as erasure. POPIA's own rule on telling recipients about corrections wasn't checked; a South African server follows POPIA, not art. 19 |
+
+## 3. Running links well
+
+| ID | Claim | Sources | Confidence | Your design says | Design check |
+|---|---|---|---|---|---|
+| SL-64 | **Cutting a server off:** Mastodon admins block whole domains (severity "Suspend"); Matrix servers deny others by ACL. | S164, S160 | Secondary (S164); Verified (S160) | Disconnect revokes both logins at once; copies stay frozen, anonymised on request; links, approvals and declines go to `AuditLog` (`ClubServer_DB_Design.md:1837-1842, 1860`) | Match |
+| SL-65 | **Agreeing the terms of a link:** no source was found for a pigeon-racing or software-federation "link agreement". | — | Not found | Admins agree by phone; members agree per entry | **Suggestion (not from a source):** a short standard text both admins tick when linking (what is shared, who owns results, how erasure and corrections travel, the countries involved), kept with the link |
